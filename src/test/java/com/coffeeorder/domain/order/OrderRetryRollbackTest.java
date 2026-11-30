@@ -95,6 +95,7 @@ class OrderRetryRollbackTest {
         pointRepository.save(new Point(user, 10_000));
         long americano = jdbc.queryForObject("SELECT id FROM menus WHERE name = '아메리카노' ORDER BY id LIMIT 1", Long.class);
         cartItemRepository.save(new CartItem(user, menuRepository.getReferenceById(americano), 1));
+        FailFirstCommit.ORDERS_SEEN_BEFORE_FAILURE.set(-1);
         FailFirstCommit.ARMED.set(true);
 
         int status = mockMvc.perform(post("/api/users/{id}/orders", userId)).andReturn().getResponse().getStatus();
