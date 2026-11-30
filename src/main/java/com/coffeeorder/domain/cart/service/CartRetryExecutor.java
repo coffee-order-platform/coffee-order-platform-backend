@@ -69,7 +69,7 @@ public class CartRetryExecutor {
                     throw e;
                 }
                 if (++deadlockRetries > MAX_DEADLOCK_RETRIES) {
-                    log.warn("장바구니 교착이 재시도 {}회 뒤에도 계속됨", MAX_DEADLOCK_RETRIES, e);
+                    log.warn("장바구니·주문 교착이 재시도 {}회 뒤에도 계속됨", MAX_DEADLOCK_RETRIES, e);
                     throw new BusinessException(ErrorCode.CART_UPDATE_CONFLICT);
                 }
             }
