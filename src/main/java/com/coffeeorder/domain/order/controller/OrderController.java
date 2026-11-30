@@ -1,5 +1,6 @@
 package com.coffeeorder.domain.order.controller;
 
+import com.coffeeorder.domain.cart.service.CartRetryExecutor;
 import com.coffeeorder.domain.order.dto.OrderDetailResponse;
 import com.coffeeorder.domain.order.dto.OrderResponse;
 import com.coffeeorder.domain.order.dto.OrderSummaryResponse;
@@ -30,11 +31,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
 
     private final OrderService orderService;
+    private final CartRetryExecutor retryExecutor;
 
+    /** 장바구니 잠금 교착은 1회 재시도, 그래도 교착이면 409 CART_UPDATE_CONFLICT(CartRetryExecutor). */
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ApiResponse<OrderResponse> order(@PathVariable Long userId) {
-        return ApiResponse.created("주문이 완료되었습니다.", orderService.order(userId));
+        return ApiResponse.created("주문이 완료되었습니다.", retryExecutor.call(() -> orderService.order(userId)));
     }
 
     /** 최신순 커서. size 는 1~100(기본 10), cursor 는 양수. 범위 밖은 INVALID_REQUEST. */
